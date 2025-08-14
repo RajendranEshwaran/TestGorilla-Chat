@@ -164,6 +164,7 @@ struct HomeView: View {
 
 struct ChatView: View {
     @State private var showingSheet = true
+    @State private var sheetSize: Float = 900
     var body: some View {
         
         NavigationStack {
@@ -196,10 +197,12 @@ struct ChatView: View {
                 .toolbarBackground(.visible, for: .navigationBar)
                 .toolbarBackground(Color.BG, for: .navigationBar)
         }
-        .sheet(isPresented: $showingSheet) {
-            SheetView()
+        .sheet(isPresented: $showingSheet, onDismiss: {
+            showingSheet = false
+        }) {
+            SheetView(sheetSize: $sheetSize)
                 .presentationCornerRadius(50)
-                .presentationDetents([.height(800), .fraction(0.9), .large])
+                .presentationDetents([.height(900), .fraction(0.9), .large])
                 .presentationContentInteraction(.resizes)
         }
     }
@@ -207,20 +210,47 @@ struct ChatView: View {
 
 struct SheetView: View {
     @State private var chats = ChatModel.chatMessages
+    @Binding var sheetSize: Float
         var body: some View {
             VStack{
                 List(chats, id: \.self) { chat in
-                    VStack {
+                    Spacer()
+                    VStack(alignment: .center) {
                         if chat.isEmpty {
                             Text("No conversations")
-                                .font(.system(size: 20, weight: .bold))
+                                .font(.system(size: 30, weight: .bold))
+                                .padding()
                             Text("Once you send a message, your conversation will show up here")
+                                .frame(width: 300)
+                                .lineLimit(2)
                                 .multilineTextAlignment(.center)
-                                .font(.system(size: 10, weight: .regular))
+                                .font(.system(size: 20, weight: .regular))
                                 .foregroundStyle(.gray)
                         } else {
                             Text(chat)
                         }
+                        
+                       
+                        Button(action: {
+                            sheetSize = 400
+                        }, label: {
+                            HStack {
+                                Text("Send us a message")
+                                    .font(.system(size: 20, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal)
+                                Image(systemName: "paperplane.fill")
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fit)
+                                    .frame(width: 30, height: 30)
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal)
+                            }
+                        }).frame(width: 350, height: 80)
+                            .background(.BG)
+                            .cornerRadius(40)
+                            .padding(.horizontal)
+                            .padding()
                     }
                 }
                 

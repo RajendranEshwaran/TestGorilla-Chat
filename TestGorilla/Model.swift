@@ -6,7 +6,7 @@
 //
 
 import Foundation
-
+@MainActor
 struct ChatModel: Identifiable {
     let id = UUID()
     let message: [String]
